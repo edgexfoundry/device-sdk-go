@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2022-2025 IOTech Ltd
+// Copyright (C) 2022-2026 IOTech Ltd
 //
 // SPDX-License-Identifier: Apache-2.0
 
@@ -11,6 +11,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -61,6 +62,11 @@ const (
 
 	testRegexResource = "^t.+-resource"
 )
+
+func TestMain(m *testing.M) {
+	sdkCommon.InitializeSentMetrics(logger.NewMockClient(), mockDic())
+	os.Exit(m.Run())
+}
 
 func mockDic() *di.Container {
 	devices := []dtos.Device{
@@ -283,7 +289,6 @@ func TestRestController_GetCommand(t *testing.T) {
 func TestRestController_Command_QueryNotStored(t *testing.T) {
 	e := echo.New()
 	dic := mockDic()
-	sdkCommon.InitializeSentMetrics(logger.NewMockClient(), dic)
 	require.NoError(t, cache.InitCache(testService, testService, dic))
 	messagingClientMock := &messagingMocks.MessageClient{}
 	messagingClientMock.On("PublishWithSizeLimit", mock.Anything, mock.Anything, mock.Anything).Return(nil)
@@ -430,7 +435,6 @@ func TestRestController_SetCommand(t *testing.T) {
 
 	dic := mockDic()
 
-	sdkCommon.InitializeSentMetrics(logger.NewMockClient(), dic)
 	err := cache.InitCache(testService, testService, dic)
 	require.NoError(t, err)
 
