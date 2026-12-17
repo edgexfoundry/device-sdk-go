@@ -1,0 +1,26 @@
+name: Build
+on:
+  push:
+    branches: [main, odessa, palau]
+jobs:
+  make-test:
+    uses: edgexfoundry/edgex-global-pipelines/.github/workflows/go-make-test.yml@stable
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+  dev-tag:
+    if: github.repository_owner == 'edgexfoundry'
+    uses: edgexfoundry/edgex-global-pipelines/.github/workflows/dev-tag.yml@stable
+    permissions:
+      contents: write
+  # Build only, like Jenkins (pushImage: false). The example image is not published, but the
+  # build writes the cache that PR builds read.
+  docker-build:
+    uses: edgexfoundry/edgex-global-pipelines/.github/workflows/go-docker-build.yml@stable
+    with:
+      dockerfiles: example/cmd/device-simple/Dockerfile
+    # packages: write is requested by the reusable workflow, even though nothing is pushed
+    permissions:
+      contents: read
+      packages: write
