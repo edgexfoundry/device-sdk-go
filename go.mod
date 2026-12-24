@@ -4,9 +4,9 @@ go 1.27
 
 require (
 	github.com/OneOfOne/xxhash v1.2.8
-	github.com/edgexfoundry/go-mod-bootstrap/v4 v4.1.0-dev.97
-	github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.54
-	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.43
+	github.com/edgexfoundry/go-mod-bootstrap/v4 v4.1.0-dev.99
+	github.com/edgexfoundry/go-mod-core-contracts/v4 v4.1.0-dev.55
+	github.com/edgexfoundry/go-mod-messaging/v4 v4.1.0-dev.44
 	github.com/google/uuid v1.6.0
 	github.com/hashicorp/go-multierror v1.1.1
 	github.com/labstack/echo/v4 v4.16.6
@@ -23,7 +23,7 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/ebitengine/purego v0.10.1 // indirect
 	github.com/eclipse/paho.mqtt.golang v1.5.2 // indirect
-	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.33 // indirect
+	github.com/edgexfoundry/go-mod-configuration/v4 v4.1.0-dev.35 // indirect
 	github.com/edgexfoundry/go-mod-registry/v4 v4.1.0-dev.21 // indirect
 	github.com/edgexfoundry/go-mod-secrets/v4 v4.1.0-dev.37 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
