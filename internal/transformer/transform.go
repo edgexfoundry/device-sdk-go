@@ -20,6 +20,7 @@ import (
 	"github.com/edgexfoundry/go-mod-core-contracts/v4/common"
 	"github.com/edgexfoundry/go-mod-core-contracts/v4/dtos"
 	"github.com/edgexfoundry/go-mod-core-contracts/v4/errors"
+	contractModels "github.com/edgexfoundry/go-mod-core-contracts/v4/models"
 )
 
 var (
@@ -93,12 +94,9 @@ func CommandValuesToEventDTO(cvs []*models.CommandValue, deviceName string, sour
 			tags[key] = value
 		}
 
-		// ResourceOperation mapping
-		ro, err := cache.Profiles().ResourceOperation(device.ProfileName, cv.DeviceResourceName)
-		if err != nil {
-			// this allows SDK to directly read deviceResource without deviceCommands defined.
-			lc.Debugf("failed to read ResourceOperation: %v", err)
-		} else if len(ro.Mappings) > 0 {
+		// ResourceOperation mapping, only from the deviceCommand being read. A direct deviceResource read has no
+		// deviceCommand, so no mapping applies to it.
+		if ro, found := resourceOperation(device.ProfileName, sourceName, cv.DeviceResourceName); found && len(ro.Mappings) > 0 {
 			newCV, ok := mapCommandValue(cv, ro.Mappings)
 			if ok {
 				cv = newCV
@@ -173,6 +171,20 @@ func commandValueToReading(cv *models.CommandValue, deviceName, profileName, med
 	}
 
 	return reading, nil
+}
+
+// resourceOperation returns the ResourceOperation of the given deviceResource within the named deviceCommand.
+func resourceOperation(profileName string, commandName string, resourceName string) (contractModels.ResourceOperation, bool) {
+	dc, ok := cache.Profiles().DeviceCommand(profileName, commandName)
+	if !ok {
+		return contractModels.ResourceOperation{}, false
+	}
+	for _, ro := range dc.ResourceOperations {
+		if ro.DeviceResource == resourceName {
+			return ro, true
+		}
+	}
+	return contractModels.ResourceOperation{}, false
 }
 
 func getUniqueOrigin() int64 {

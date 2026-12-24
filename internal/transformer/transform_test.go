@@ -194,6 +194,61 @@ func TestCommandValuesToEventDTO_ReadingUnits(t *testing.T) {
 	}
 }
 
+func TestCommandValuesToEventDTO_ResourceOperationMappings(t *testing.T) {
+	dic := NewMockDIC()
+	err := cache.InitCache(TestDeviceService, TestDeviceService, dic)
+	require.NoError(t, err)
+
+	profile, ok := cache.Profiles().ForName(TestProfile)
+	require.True(t, ok)
+	profile.DeviceCommands = []models.DeviceCommand{
+		{
+			Name:      "commandA",
+			ReadWrite: common.ReadWrite_RW,
+			ResourceOperations: []models.ResourceOperation{
+				{DeviceResource: TestDeviceResource, Mappings: map[string]string{TestValue: "mappedByA"}},
+			},
+		},
+		{
+			Name:               "commandB",
+			ReadWrite:          common.ReadWrite_RW,
+			ResourceOperations: []models.ResourceOperation{{DeviceResource: TestDeviceResource}},
+		},
+		{
+			Name:      "commandC",
+			ReadWrite: common.ReadWrite_RW,
+			ResourceOperations: []models.ResourceOperation{
+				{DeviceResource: TestDeviceResource, Mappings: map[string]string{TestValue: "mappedByC"}},
+			},
+		},
+	}
+	require.NoError(t, cache.Profiles().Update(profile))
+
+	tests := []struct {
+		name       string
+		sourceName string
+		expected   string
+	}{
+		{"deviceCommand with mappings applies its own mappings", "commandA", "mappedByA"},
+		{"another deviceCommand with mappings applies its own mappings", "commandC", "mappedByC"},
+		{"deviceCommand without mappings does not use another deviceCommand's mappings", "commandB", TestValue},
+		{"direct deviceResource read does not use any deviceCommand's mappings", TestDeviceResource, TestValue},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// the lookup used to range over a map, so repeat to cover different iteration orders
+			for i := 0; i < 50; i++ {
+				cv, e := sdkModels.NewCommandValue(TestDeviceResource, common.ValueTypeString, TestValue)
+				require.NoError(t, e)
+				event, err := CommandValuesToEventDTO([]*sdkModels.CommandValue{cv}, TestDevice, tt.sourceName, false, dic)
+				require.NoError(t, err)
+				require.Len(t, event.Readings, 1)
+				assert.Equal(t, tt.expected, event.Readings[0].Value)
+			}
+		})
+	}
+}
+
 func TestCommandValuesToEventDTO_ReadingNilValue(t *testing.T) {
 	dic := NewMockDIC()
 	err := cache.InitCache(TestDeviceService, TestDeviceService, dic)
