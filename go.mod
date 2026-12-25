@@ -12,7 +12,7 @@ require (
 	github.com/labstack/echo/v4 v4.16.6
 	github.com/panjf2000/ants/v2 v2.12.1
 	github.com/rcrowley/go-metrics v0.0.0-20250401214520-65e299d6c5c9
-	github.com/spf13/cast v1.10.0
+	github.com/spf13/cast v1.11.0
 	github.com/stretchr/testify v1.12.1
 	gopkg.in/yaml.v3 v3.0.1
 )
